@@ -20,4 +20,17 @@ class ApiService {
         .map((item) => Post.fromJson(item as Map<String, dynamic>))
         .toList();
   }
+
+  Future<Post> createPost(Post post) async {
+    final response = await http.post(
+      Uri.parse('$_baseUrl/posts'),
+      headers: {'Content-Type': 'application/json; charset=UTF-8'},
+      body: jsonEncode(post.toJson()),
+    );
+
+    if (response.statusCode != 201) { // 201 = Created
+      throw Exception('Failed to create post (${response.statusCode})');
+    }
+    return Post.fromJson(jsonDecode(response.body));
+  }
 }

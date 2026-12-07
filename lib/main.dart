@@ -64,6 +64,23 @@ class _PostListScreenState extends State<PostListScreen> {
           );
         },
       ),
+      floatingActionButton: FloatingActionButton(
+        child: const Icon(Icons.send),
+        onPressed: () async {
+          final messenger = ScaffoldMessenger.of(context);
+          try {
+            final created = await _api.createPost(
+              const Post(
+                  userId: 1, title: 'Hello from Flutter', body: 'My first POST'),
+            );
+            messenger.showSnackBar(
+              SnackBar(content: Text('Created post #${created.id}')),
+            );
+          } catch (e) {
+            messenger.showSnackBar(SnackBar(content: Text('Error: $e')));
+          }
+        },
+      ),
     );
   }
 }
