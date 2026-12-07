@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'api_service.dart';
+import 'ask_ai_screen.dart';
 import 'post.dart';
 
 void main() => runApp(const MaterialApp(home: PostListScreen()));
@@ -28,7 +29,18 @@ class _PostListScreenState extends State<PostListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Post Reader')),
+      appBar: AppBar(
+        title: const Text('Post Reader'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.smart_toy),
+            tooltip: 'Ask AI',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const AskAiScreen()),
+            ),
+          ),
+        ],
+      ),
       body: FutureBuilder<List<Post>>(
         future: _postsFuture,
         builder: (context, snapshot) {

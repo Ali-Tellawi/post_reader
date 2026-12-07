@@ -1,0 +1,20 @@
+{
+  // F5 reads the AI key from dart_defines.json (git-ignored).
+  // First copy dart_defines.example.json to dart_defines.json and add your key.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "post_reader",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": ["--dart-define-from-file=dart_defines.json"]
+    },
+    {
+      "name": "post_reader (no AI key)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    }
+  ]
+}
