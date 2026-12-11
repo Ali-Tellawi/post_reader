@@ -11,6 +11,8 @@ Post Reader is a Flutter app that:
 - sends a new post with `http.post` (the send button) and shows the new id in a SnackBar,
 - **Challenge:** has an **Ask AI** screen (robot icon in the app bar) that sends a question to the Google Gemini API and shows the answer.
 
+Lab questions: see [ANSWERS.md](ANSWERS.md)
+
 ## Project structure
 
 | File | Purpose |
