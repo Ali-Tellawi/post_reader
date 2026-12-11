@@ -47,6 +47,9 @@ class AiService {
           .timeout(const Duration(seconds: 30)); // LLMs are slower than /posts
     } on TimeoutException {
       throw Exception('The AI did not answer in 30 seconds. Try again.');
+    } on http.ClientException {
+      // No network (airplane mode, no Wi-Fi) or the host could not be reached.
+      throw Exception('No internet connection. Check your network and retry.');
     }
 
     if (response.statusCode != 200) {
@@ -89,9 +92,12 @@ class AiService {
 
     final hint = switch (response.statusCode) {
       400 => 'Bad request. Check the API key and the model name ($_model).',
+      401 => 'API key not accepted. Check the key in dart_defines.json.',
       403 => 'Access denied. The API key is invalid or not allowed.',
       404 => 'Model "$_model" was not found.',
       429 => 'Too many requests or free-tier quota used up. Wait and retry.',
+      500 || 503 => 'Gemini is busy right now. Try again in a minute, '
+          'or run with another AI_MODEL.',
       _ => 'Request failed.',
     };
     return '$hint (${response.statusCode})'

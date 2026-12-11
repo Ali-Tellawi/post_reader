@@ -11,6 +11,8 @@ class _AskAiScreenState extends State<AskAiScreen> {
   final _ai = AiService();
   final _controller = TextEditingController();
   Future<String>? _answerFuture; // null until the user presses Send
+  String? _lastPrompt; // what Retry sends again
+  bool _loading = false; // true while a request is running
 
   @override
   void dispose() {
@@ -20,11 +22,33 @@ class _AskAiScreenState extends State<AskAiScreen> {
 
   void _send() {
     final prompt = _controller.text.trim();
-    if (prompt.isEmpty) return;
+    if (prompt.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Type a question first.')),
+      );
+      return;
+    }
     FocusScope.of(context).unfocus(); // hide the keyboard
+    _ask(prompt);
+  }
+
+  Future<void> _ask(String prompt) async {
+    if (_loading) return; // no double sending
     // Like _refresh in PostListScreen: create the future in an event
     // handler, never inside build.
-    setState(() => _answerFuture = _ai.ask(prompt));
+    final future = _ai.ask(prompt);
+    setState(() {
+      _loading = true;
+      _lastPrompt = prompt;
+      _answerFuture = future;
+    });
+    try {
+      await future;
+    } catch (_) {
+      // The FutureBuilder shows the error; here we only wait for the end.
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
@@ -53,7 +77,7 @@ class _AskAiScreenState extends State<AskAiScreen> {
                 Expanded(
                   child: TextField(
                     controller: _controller,
-                    enabled: AiService.hasKey,
+                    enabled: AiService.hasKey && !_loading,
                     minLines: 1,
                     maxLines: 4,
                     textInputAction: TextInputAction.send,
@@ -68,7 +92,7 @@ class _AskAiScreenState extends State<AskAiScreen> {
                 IconButton.filled(
                   icon: const Icon(Icons.send),
                   tooltip: 'Send',
-                  onPressed: AiService.hasKey ? _send : null,
+                  onPressed: AiService.hasKey && !_loading ? _send : null,
                 ),
               ],
             ),
@@ -101,7 +125,11 @@ class _AskAiScreenState extends State<AskAiScreen> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               const SizedBox(height: 12),
-              ElevatedButton(onPressed: _send, child: const Text('Retry')),
+              ElevatedButton(
+                // Retry the last prompt, even if the text field was changed.
+                onPressed: _lastPrompt == null ? null : () => _ask(_lastPrompt!),
+                child: const Text('Retry'),
+              ),
             ]),
           );
         }
